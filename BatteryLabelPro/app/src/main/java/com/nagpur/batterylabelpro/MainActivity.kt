@@ -110,7 +110,7 @@ class MainActivity : Activity() {
                 while (keys.hasNext()) { val key = keys.next(); values[key.lowercase()] = json.optString(key, "") }
             }
         } catch (_: Exception) { }
-        if (values.isEmpty()) raw.split(Regex("[\\n\\r|;,]+")).forEach { part ->
+        if (values.isEmpty()) raw.split(Regex("[\n\r|;,]+")).forEach { part ->
             val pair = part.split(Regex("[:=]"), limit = 2)
             if (pair.size == 2) values[pair[0].trim().lowercase()] = pair[1].trim()
         }
@@ -173,19 +173,19 @@ class MainActivity : Activity() {
     private fun sendLabel(type: String, sn: String) {
         val output = try { printerSocket?.outputStream } catch (_: Exception) { null }
         if (output == null) { toast("Connect a compatible printer first"); return }
-        fun safe(value: String) = value.replace("\"", "'").replace("\\n", " ").replace("\\r", " ")
+        fun safe(value: String) = value.replace("\"", "'").replace("\n", " ").replace("\r", " ")
         val commands = buildString {
-            append("SIZE 30 mm,15 mm\\r\\nGAP 2 mm,0 mm\\r\\nDIRECTION 1\\r\\nCLS\\r\\n")
-            if (brand.text.isNotBlank()) append("TEXT 12,8,\"0\",0,1,1,\"${safe(brand.text.toString())}\"\\r\\n")
-            append("TEXT 12,35,\"0\",0,1,1,\"${safe(type)}\"\\r\\n")
-            append("TEXT 12,65,\"0\",0,1,1,\"SN: ${safe(sn)}\"\\r\\n")
-            if (mfgDate.text.isNotBlank()) append("TEXT 12,95,\"0\",0,1,1,\"MFG: ${safe(mfgDate.text.toString())}\"\\r\\n")
-            append("PRINT 1,1\\r\\n")
+            append("SIZE 30 mm,15 mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\n")
+            if (brand.text.isNotBlank()) append("TEXT 12,8,\"0\",0,1,1,\"${safe(brand.text.toString())}\"\r\n")
+            append("TEXT 12,35,\"0\",0,1,1,\"${safe(type)}\"\r\n")
+            append("TEXT 12,65,\"0\",0,1,1,\"SN: ${safe(sn)}\"\r\n")
+            if (mfgDate.text.isNotBlank()) append("TEXT 12,95,\"0\",0,1,1,\"MFG: ${safe(mfgDate.text.toString())}\"\r\n")
+            append("PRINT 1,1\r\n")
         }
         Thread {
             try {
                 output.write(commands.toByteArray(Charsets.US_ASCII)); output.flush(); lastPrinted = sn
-                runOnUiThread { history.text = "✓ $type | $sn\\n" + history.text; toast("Print command sent") }
+                runOnUiThread { history.text = "✓ $type | $sn\n" + history.text; toast("Print command sent") }
             } catch (_: Exception) { runOnUiThread { toast("Printing failed; check printer protocol and connection") } }
         }.start()
     }
